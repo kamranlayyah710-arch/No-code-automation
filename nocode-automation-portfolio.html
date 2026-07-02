@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>No-Code Automation Expert — GHL · n8n · Zapier · Make.com</title>
+<meta name="description" content="No-code automation specialist building systems in GoHighLevel, n8n, Zapier and Make.com.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#FAF8F3;
+    --paper-2:#F3EEE3;
+    --ink:#0F2818;
+    --ink-soft:#3E5245;
+    --vermillion:#FF4B1F;
+    --emerald:#2C5F4F;
+    --sand:#E8DCC8;
+    --tan:#C9B896;
+    --line:rgba(15,40,24,0.14);
+    --maxw:1280px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Space Grotesk', sans-serif;background:var(--paper);color:var(--ink);overflow-x:hidden;line-height:1.6;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  img{max-width:100%;display:block;}
+  section{position:relative;z-index:2;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 48px;}
+
+  .paper-texture{
+    position:fixed;inset:0;z-index:0;
+    background:
+      radial-gradient(ellipse 900px 560px at 88% -8%, rgba(255,75,31,0.08), transparent 60%),
+      radial-gradient(ellipse 800px 560px at -12% 46%, rgba(44,95,79,0.09), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 60% 108%, rgba(201,184,150,0.16), transparent 60%),
+      var(--paper);
+  }
+  #bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%;}
+  .grain-overlay{
+    position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0.5;mix-blend-mode:multiply;
+    background-image:repeating-linear-gradient(0deg, rgba(15,40,24,0.02) 0px, transparent 1px, transparent 2px, rgba(15,40,24,0.02) 3px);
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation-duration:0.01ms !important; animation-iteration-count:1 !important;} }
+
+  header{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(250,248,243,0.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+  nav{max-width:var(--maxw);margin:0 auto;padding:22px 48px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{font-family:'Fraunces', serif;font-weight:600;font-size:20px;letter-spacing:-0.01em;}
+  .logo em{font-style:italic;color:var(--vermillion);}
+  .nav-links{display:flex;gap:6px;align-items:center;}
+  .nav-links a{font-size:13px;font-weight:500;color:var(--ink-soft);padding:9px 16px;border-radius:100px;transition:background 0.25s, color 0.25s;}
+  .nav-links a:hover{background:var(--sand);color:var(--ink);}
+  .nav-cta{background:var(--ink) !important;color:var(--paper) !important;font-weight:600;}
+  .nav-cta:hover{background:var(--vermillion) !important;color:#fff !important;}
+  .burger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;}
+  .burger span{width:24px;height:2px;background:var(--ink);border-radius:2px;}
+
+  .hero{padding:172px 0 100px;}
+  .hero-kicker{display:flex;align-items:center;gap:14px;font-family:'JetBrains Mono';font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:28px;}
+  .hero-kicker .rule{width:48px;height:1px;background:var(--vermillion);}
+  .hero-headline-block{position:relative;margin-bottom:60px;}
+  .folio-number{position:absolute;top:-64px;left:-14px;font-family:'Fraunces';font-weight:900;font-size:min(240px, 22vw);color:transparent;-webkit-text-stroke:1.5px rgba(15,40,24,0.12);line-height:1;z-index:-1;user-select:none;}
+  .hero h1{font-family:'Fraunces', serif;font-weight:600;font-size:clamp(40px, 6vw, 88px);line-height:1;letter-spacing:-0.015em;max-width:1000px;}
+  .hero h1 .line-word{display:inline-block;opacity:0;transform:translateY(100%);animation:riseUp 0.85s cubic-bezier(.2,.8,.2,1) forwards;}
+  @keyframes riseUp{to{opacity:1;transform:translateY(0);}}
+  .hero h1 em{font-style:italic;font-weight:500;color:var(--vermillion);}
+  .hero h1 .u{position:relative;}
+  .hero h1 .u::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:0.28em;background:var(--sand);z-index:-1;}
+
+  .hero-lower{display:grid;grid-template-columns:1fr 1fr;gap:60px;padding-top:44px;border-top:1px solid var(--line);align-items:start;}
+  .hero-role-line{font-family:'JetBrains Mono';font-size:15px;color:var(--emerald);font-weight:500;margin-bottom:20px;display:flex;gap:8px;align-items:center;min-height:22px;}
+  .hero-role-line .cursor{width:2px;height:17px;background:var(--vermillion);animation:blink 0.9s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+  .hero-lower p.lead{font-size:17px;color:var(--ink-soft);max-width:440px;margin-bottom:30px;}
+  .stack-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px;}
+  .stack-pill{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);padding:8px 14px 8px 8px;border-radius:100px;font-size:13px;font-weight:600;}
+  .stack-pill img{width:22px;height:22px;border-radius:5px;object-fit:cover;}
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 28px;border-radius:100px;font-weight:600;font-size:14.5px;letter-spacing:0.01em;transition:transform 0.25s, background 0.25s, color 0.25s;cursor:pointer;border:1.5px solid var(--ink);}
+  .btn-primary{background:var(--ink);color:var(--paper);}
+  .btn-primary:hover{background:var(--vermillion);border-color:var(--vermillion);transform:translateY(-2px);}
+  .btn-ghost{background:transparent;color:var(--ink);}
+  .btn-ghost:hover{background:var(--ink);color:var(--paper);transform:translateY(-2px);}
+  .stat-strip{display:flex;flex-direction:column;gap:0;border-left:1px solid var(--line);padding-left:40px;}
+  .stat-strip .s{padding:16px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:16px;}
+  .stat-strip .s:last-child{border-bottom:none;}
+  .stat-strip .num{font-family:'Fraunces';font-weight:600;font-size:30px;color:var(--ink);white-space:nowrap;}
+  .stat-strip .lbl{font-size:12.5px;color:var(--ink-soft);text-align:right;}
+
+  .sec-label{display:flex;align-items:baseline;gap:18px;margin-bottom:56px;}
+  .sec-label .idx{font-family:'JetBrains Mono';font-size:13px;color:var(--vermillion);font-weight:500;}
+  .sec-label .rule{flex:1;height:1px;background:var(--line);}
+  .sec-title{font-family:'Fraunces';font-weight:500;font-size:clamp(30px,4vw,48px);letter-spacing:-0.01em;margin-bottom:16px;}
+  .sec-desc{color:var(--ink-soft);font-size:15.5px;max-width:560px;}
+
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity 0.8s ease, transform 0.8s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* ===== TOOLS / SERVICES ===== */
+  .tools{padding:120px 0;}
+  .tool-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .tool-card{background:var(--paper);padding:30px 24px;display:flex;flex-direction:column;transition:background 0.3s;}
+  .tool-card:hover{background:var(--paper-2);}
+  .tool-badge{width:56px;height:56px;border-radius:14px;overflow:hidden;margin-bottom:20px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;}
+  .tool-badge img{width:100%;height:100%;object-fit:cover;}
+  .tool-card h3{font-family:'Fraunces';font-weight:600;font-size:21px;margin-bottom:10px;}
+  .tool-card p{color:var(--ink-soft);font-size:14px;margin-bottom:14px;flex:1;}
+  .tool-card .use-tag{font-family:'JetBrains Mono';font-size:10.5px;color:var(--vermillion);letter-spacing:0.04em;text-transform:uppercase;}
+
+  /* ===== WORK ===== */
+  .work{padding:100px 0;}
+  .work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .work-card{background:var(--paper);display:flex;flex-direction:column;}
+  .work-img{width:100%;height:170px;object-fit:cover;border-bottom:1px solid var(--line);filter:grayscale(30%);}
+  .work-body{padding:26px 24px 28px;}
+  .work-card .w-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+  .work-card .w-no{font-family:'JetBrains Mono';font-size:12px;color:var(--tan);}
+  .work-card .w-metric{font-family:'JetBrains Mono';font-size:12px;color:var(--vermillion);font-weight:500;}
+  .work-card h3{font-family:'Fraunces';font-weight:600;font-size:20px;margin-bottom:8px;letter-spacing:-0.01em;}
+  .work-card p{color:var(--ink-soft);font-size:14px;margin-bottom:14px;}
+  .w-tags{display:flex;gap:8px;flex-wrap:wrap;}
+  .w-tags span{font-family:'JetBrains Mono';font-size:10.5px;border:1px solid var(--line);padding:4px 10px;border-radius:100px;color:var(--ink-soft);}
+
+  /* ===== ABOUT ===== */
+  .about{padding:100px 0;}
+  .about-grid{display:grid;grid-template-columns:0.62fr 1fr;gap:70px;align-items:start;}
+  .about-card{background:var(--ink);color:var(--paper);border-radius:4px;overflow:hidden;position:sticky;top:120px;}
+  .about-card img{width:100%;height:220px;object-fit:cover;}
+  .about-card-body{padding:32px 28px;}
+  .about-card .tag-mono{font-family:'JetBrains Mono';font-size:11.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--tan);margin-bottom:20px;display:block;}
+  .about-card .big-quote{font-family:'Fraunces';font-style:italic;font-weight:500;font-size:22px;line-height:1.35;margin-bottom:26px;}
+  .about-card .stat-mini{display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid rgba(250,248,243,0.15);}
+  .about-card .stat-mini:first-of-type{border-top:none;}
+  .about-card .stat-mini b{font-family:'Fraunces';font-size:20px;}
+  .about-card .stat-mini span{font-size:12px;color:var(--tan);}
+  .about-copy p{color:var(--ink-soft);font-size:16.5px;margin-bottom:20px;max-width:600px;}
+  .about-copy p:first-child{font-family:'Fraunces';font-size:22px;color:var(--ink);font-weight:500;line-height:1.4;}
+  .skill-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;}
+  .skill-list span{font-size:13.5px;font-weight:500;padding:9px 16px;border-radius:100px;background:var(--sand);color:var(--ink);}
+
+  /* ===== EXPERIENCE ===== */
+  .experience{padding:100px 0;}
+  .tl-row{display:grid;grid-template-columns:80px 130px 1fr;gap:24px;padding:30px 0;border-top:1px solid var(--line);align-items:start;}
+  .tl-row:last-child{border-bottom:1px solid var(--line);}
+  .tl-row .tl-img{width:80px;height:80px;border-radius:10px;object-fit:cover;border:1px solid var(--line);}
+  .tl-row .when{font-family:'JetBrains Mono';font-size:13px;color:var(--emerald);padding-top:4px;}
+  .tl-row h3{font-family:'Fraunces';font-weight:600;font-size:21px;margin-bottom:6px;}
+  .tl-row .org{font-size:13.5px;color:var(--vermillion);font-weight:600;margin-bottom:10px;}
+  .tl-row p{color:var(--ink-soft);font-size:15px;max-width:600px;}
+
+  /* ===== REVIEWS ===== */
+  .testimonials{padding:100px 0 60px;}
+  .t-scroll{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .t-card{background:var(--paper);padding:32px 28px;}
+  .t-card .mark{font-family:'Fraunces';font-size:48px;color:var(--sand);line-height:0.5;margin-bottom:14px;display:block;}
+  .t-card p.quote{font-family:'Fraunces';font-style:italic;font-size:17px;line-height:1.45;margin-bottom:24px;color:var(--ink);}
+  .t-person{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:16px;gap:10px;}
+  .t-person-info b{font-size:13.5px;font-weight:600;display:block;}
+  .t-person-info span{font-size:12px;color:var(--ink-soft);}
+  .t-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+  .t-stars{font-family:'JetBrains Mono';font-size:12px;color:var(--vermillion);white-space:nowrap;}
+
+  .cta{padding:110px 0 80px;}
+  .cta-box{border:1.5px solid var(--ink);border-radius:4px;padding:80px 60px;position:relative;overflow:hidden;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;}
+  .cta-box::before{content:"AUTOMATE";position:absolute;right:-30px;bottom:-70px;font-family:'Fraunces';font-weight:900;font-size:150px;color:var(--paper-2);z-index:0;line-height:1;-webkit-text-stroke:1px rgba(15,40,24,0.06);}
+  .cta-box > *{position:relative;z-index:1;}
+  .cta-box h2{font-family:'Fraunces';font-weight:600;font-size:clamp(28px,3.6vw,44px);margin-bottom:16px;line-height:1.05;}
+  .cta-box h2 em{color:var(--vermillion);font-style:italic;}
+  .cta-box p{color:var(--ink-soft);font-size:15.5px;}
+  .cta-right{display:flex;flex-direction:column;gap:14px;align-items:flex-start;}
+  .contact-list a{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;border-bottom:1px solid var(--line);padding-bottom:10px;width:100%;transition:color 0.25s, border-color 0.25s;}
+  .contact-list a:hover{color:var(--vermillion);border-color:var(--vermillion);}
+
+  footer{padding:40px 0 56px;border-top:1px solid var(--line);}
+  .foot-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+  footer p{color:var(--ink-soft);font-size:13px;}
+  footer .mono{color:var(--tan);}
+
+  @media (max-width:980px){
+    .hero-lower{grid-template-columns:1fr;gap:36px;}
+    .stat-strip{border-left:none;padding-left:0;border-top:1px solid var(--line);padding-top:24px;}
+    .tool-grid{grid-template-columns:repeat(2,1fr);}
+    .work-grid{grid-template-columns:1fr;}
+    .about-grid{grid-template-columns:1fr;}
+    .about-card{position:static;}
+    .t-scroll{grid-template-columns:1fr;}
+    .cta-box{grid-template-columns:1fr;padding:50px 34px;}
+    .tl-row{grid-template-columns:60px 1fr;}
+    .tl-row .when{grid-column:2;order:-1;}
+  }
+  @media (max-width:760px){
+    .wrap{padding:0 22px;}
+    nav{padding:18px 22px;}
+    .nav-links{position:fixed;top:64px;left:0;right:0;bottom:0;background:var(--paper);flex-direction:column;align-items:flex-start;padding:28px 24px;gap:8px;transform:translateX(100%);transition:transform 0.35s ease;overflow-y:auto;}
+    .nav-links.open{transform:translateX(0);}
+    .nav-links a{width:100%;padding:14px 4px;font-size:16px;border-bottom:1px solid var(--line);border-radius:0;}
+    .burger{display:flex;}
+    .hero{padding:140px 0 70px;}
+    .folio-number{top:-40px;font-size:26vw;}
+    .hero-actions{flex-direction:column;align-items:stretch;}
+    .btn{justify-content:center;}
+    .tool-grid{grid-template-columns:1fr;}
+    .cta-box::before{display:none;}
+    .foot-row{flex-direction:column;align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+
+<div class="paper-texture"></div>
+<canvas id="bgCanvas"></canvas>
+<div class="grain-overlay"></div>
+
+<header>
+  <nav>
+    <div class="logo">Your <em>Name</em></div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#contact" class="nav-cta">Let's talk</a></li>
+    </ul>
+    <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </nav>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-kicker"><span class="rule"></span>No-Code Automation Specialist — Available for Freelance Work</div>
+    <div class="hero-headline-block">
+      <span class="folio-number">01</span>
+      <h1 id="heroTitle"></h1>
+    </div>
+    <div class="hero-lower">
+      <div>
+        <div class="hero-role-line"><span class="mono" id="roleText">GoHighLevel Automation Expert</span><span class="cursor"></span></div>
+        <p class="lead">I build no-code systems that run your business on autopilot — using GoHighLevel, n8n, Zapier and Make.com — so leads, follow-ups and reporting happen without you lifting a finger.</p>
+        <div class="stack-row">
+          <div class="stack-pill"><img src="https://images.seeklogo.com/logo-png/44/1/go-highlevel-logo-png_seeklogo-441932.png" alt="GoHighLevel"> GoHighLevel</div>
+          <div class="stack-pill"><img src="https://n8n.io/favicon.ico" alt="n8n"> n8n</div>
+          <div class="stack-pill"><img src="https://cdn.zapier.com/zapier/images/favicon.ico" alt="Zapier"> Zapier</div>
+          <div class="stack-pill"><img src="https://www.make.com/favicon.ico" alt="Make.com"> Make.com</div>
+        </div>
+        <div class="hero-actions">
+          <a href="#contact" class="btn btn-primary">Start a project →</a>
+          <a href="#work" class="btn btn-ghost">View my work</a>
+        </div>
+      </div>
+      <div class="stat-strip">
+        <div class="s"><span class="num">35+</span><span class="lbl">No-code automations built</span></div>
+        <div class="s"><span class="num">4</span><span class="lbl">Core platforms mastered</span></div>
+        <div class="s"><span class="num">97%</span><span class="lbl">Client satisfaction rate</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOLS / SERVICES ================= -->
+<section class="tools" id="tools">
+  <div class="wrap">
+    <div class="sec-label reveal"><span class="idx">02 — Tools & Services</span><span class="rule"></span></div>
+    <h2 class="sec-title reveal">The <em style="font-style:italic;color:var(--vermillion);">stack</em> I automate with</h2>
+    <p class="sec-desc reveal" style="margin-bottom:50px;">No code, no developers needed — just systems that work quietly in the background.</p>
+    <div class="tool-grid">
+      <div class="tool-card reveal">
+        <div class="tool-badge"><img src="https://images.seeklogo.com/logo-png/44/1/go-highlevel-logo-png_seeklogo-441932.png" alt="GoHighLevel logo"></div>
+        <h3>GoHighLevel</h3>
+        <p>Full CRM setup, pipelines, funnels, appointment booking and automated follow-up campaigns for service businesses and agencies.</p>
+        <span class="use-tag">CRM · Funnels · SMS/Email</span>
+      </div>
+      <div class="tool-card reveal">
+        <div class="tool-badge"><img src="https://n8n.io/favicon.ico" alt="n8n logo"></div>
+        <h3>n8n</h3>
+        <p>Self-hosted, complex multi-step workflows connecting APIs, databases and internal tools where other platforms hit their limits.</p>
+        <span class="use-tag">Custom Workflows · APIs</span>
+      </div>
+      <div class="tool-card reveal">
+        <div class="tool-badge"><img src="https://cdn.zapier.com/zapier/images/favicon.ico" alt="Zapier logo"></div>
+        <h3>Zapier</h3>
+        <p>Fast, reliable connections between everyday business apps — forms, spreadsheets, email and notifications, live within days.</p>
+        <span class="use-tag">App Integrations</span>
+      </div>
+      <div class="tool-card reveal">
+        <div class="tool-badge"><img src="https://www.make.com/favicon.ico" alt="Make.com logo"></div>
+        <h3>Make.com</h3>
+        <p>Visual, scenario-based automations for teams that need branching logic, error handling and detailed data mapping.</p>
+        <span class="use-tag">Visual Automation</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORK ================= -->
+<section class="work" id="work">
+  <div class="wrap">
+    <div class="sec-label reveal"><span class="idx">03 — Selected Work</span><span class="rule"></span></div>
+    <h2 class="sec-title reveal">Systems I've shipped</h2>
+    <p class="sec-desc reveal" style="margin-bottom:50px;">Replace these with screenshots and numbers from your own client projects.</p>
+    <div class="work-grid">
+      <div class="work-card reveal">
+        <img class="work-img" src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&h=400&fit=crop" alt="CRM dashboard screen">
+        <div class="work-body">
+          <div class="w-top"><span class="w-no">Project 01</span><span class="w-metric">+58% booked calls</span></div>
+          <h3>GHL Client Pipeline</h3>
+          <p>Built a full GoHighLevel funnel with automated SMS/email follow-up that doubled show-up rate for a local service business.</p>
+          <div class="w-tags"><span>GHL</span><span>SMS</span><span>Funnels</span></div>
+        </div>
+      </div>
+      <div class="work-card reveal">
+        <img class="work-img" src="https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=600&h=400&fit=crop" alt="Automation workflow on screen">
+        <div class="work-body">
+          <div class="w-top"><span class="w-no">Project 02</span><span class="w-metric">−12 hrs/week</span></div>
+          <h3>n8n Order-to-Invoice Flow</h3>
+          <p>Connected an e-commerce store to accounting software with n8n, removing manual invoice creation entirely.</p>
+          <div class="w-tags"><span>n8n</span><span>API</span><span>Invoicing</span></div>
+        </div>
+      </div>
+      <div class="work-card reveal">
+        <img class="work-img" src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop" alt="Team reviewing dashboard analytics">
+        <div class="work-body">
+          <div class="w-top"><span class="w-no">Project 03</span><span class="w-metric">3x faster setup</span></div>
+          <h3>Make.com Lead Router</h3>
+          <p>Built a scenario in Make.com that scores, tags and routes new leads from five sources into one clean CRM view.</p>
+          <div class="w-tags"><span>Make.com</span><span>Lead Routing</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="about" id="about">
+  <div class="wrap about-grid">
+    <div class="about-card reveal">
+      <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&h=440&fit=crop" alt="Automation workspace">
+      <div class="about-card-body">
+        <span class="tag-mono">// About Me</span>
+        <p class="big-quote">"I turn manual, repetitive work into no-code systems that just run."</p>
+        <div class="stat-mini"><span>Automations built</span><b>35+</b></div>
+        <div class="stat-mini"><span>Platforms mastered</span><b>4</b></div>
+        <div class="stat-mini"><span>Avg. client rating</span><b>4.9/5</b></div>
+      </div>
+    </div>
+    <div class="about-copy reveal">
+      <p>I'm a no-code automation specialist who helps businesses replace manual, repetitive tasks with systems built in GoHighLevel, n8n, Zapier and Make.com — no custom development required.</p>
+      <p>I start by mapping how your business actually runs day to day, then design the automation to match: lead capture, follow-up, reporting, invoicing, or anything else eating up your team's time.</p>
+      <p>Every system is built to be reliable and easy to hand over — clear documentation, no black boxes, and support after launch so it keeps working long after I'm done.</p>
+      <div class="skill-list">
+        <span>GoHighLevel</span><span>n8n</span><span>Zapier</span><span>Make.com</span>
+        <span>CRM Setup</span><span>Lead Automation</span><span>API Integration</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXPERIENCE ================= -->
+<section class="experience" id="experience">
+  <div class="wrap">
+    <div class="sec-label reveal"><span class="idx">04 — Experience</span><span class="rule"></span></div>
+    <h2 class="sec-title reveal">Where I've built these systems</h2>
+    <p class="sec-desc reveal" style="margin-bottom:36px;">Replace the entries below with your real roles, clients, or freelance projects.</p>
+
+    <div class="tl-row reveal">
+      <img class="tl-img" src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=200&h=200&fit=crop" alt="Freelance workspace">
+      <span class="when">2023 — Present</span>
+      <div>
+        <h3>Freelance No-Code Automation Specialist</h3>
+        <div class="org">Self-employed · Remote</div>
+        <p>Design and build GoHighLevel, n8n, Zapier and Make.com systems for small businesses and agencies — from lead capture to reporting.</p>
+      </div>
+    </div>
+    <div class="tl-row reveal">
+      <img class="tl-img" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=200&h=200&fit=crop" alt="Agency office">
+      <span class="when">2022 — 2023</span>
+      <div>
+        <h3>Automation Specialist</h3>
+        <div class="org">[Add Company Name]</div>
+        <p>Managed GoHighLevel accounts for multiple clients, building funnels, pipelines and automated SMS/email sequences.</p>
+      </div>
+    </div>
+    <div class="tl-row reveal">
+      <img class="tl-img" src="https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=200&h=200&fit=crop" alt="Team collaborating">
+      <span class="when">2021 — 2022</span>
+      <div>
+        <h3>Zapier & Make.com Consultant</h3>
+        <div class="org">[Add Company Name]</div>
+        <p>Connected everyday business apps for small teams, cutting manual data entry and speeding up internal handoffs.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REVIEWS ================= -->
+<section class="testimonials" id="reviews">
+  <div class="wrap">
+    <div class="sec-label reveal"><span class="idx">05 — Reviews</span><span class="rule"></span></div>
+    <h2 class="sec-title reveal">What people say afterward</h2>
+    <p class="sec-desc reveal" style="margin-bottom:50px;">Sample reviews — swap these for real client quotes as you collect them.</p>
+    <div class="t-scroll">
+      <div class="t-card reveal">
+        <span class="mark">"</span>
+        <p class="quote">Our GoHighLevel setup finally makes sense. Leads get followed up automatically and we stopped losing bookings.</p>
+        <div class="t-person">
+          <div class="t-person-info"><b>Daniel M.</b><span>Owner, Home Services Co.</span></div>
+          <span class="t-stars">★★★★★</span>
+        </div>
+      </div>
+      <div class="t-card reveal">
+        <span class="mark">"</span>
+        <p class="quote">The n8n workflow they built replaced three separate manual processes. Fast, clean, and it just works.</p>
+        <div class="t-person">
+          <div class="t-person-info"><b>Priya S.</b><span>Ops Manager, E-commerce Brand</span></div>
+          <span class="t-stars">★★★★★</span>
+        </div>
+      </div>
+      <div class="t-card reveal">
+        <span class="mark">"</span>
+        <p class="quote">Set up a Make.com scenario for us in days that our old developer quoted weeks for. Great communication too.</p>
+        <div class="t-person">
+          <div class="t-person-info"><b>Leo H.</b><span>Founder, Marketing Agency</span></div>
+          <span class="t-stars">★★★★★</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta" id="contact">
+  <div class="wrap">
+    <div class="cta-box reveal">
+      <div>
+        <h2>Let's <em>automate</em> something in your business.</h2>
+        <p>Tell me what's eating up your team's time, and I'll show you how GHL, n8n, Zapier or Make.com can take it off your plate.</p>
+      </div>
+      <div class="cta-right">
+        <a href="#contact" class="btn btn-primary" style="width:100%;justify-content:center;">Get in touch →</a>
+        <div class="contact-list" style="width:100%;">
+          <a href="mailto:youremail@example.com">✉ &nbsp;youremail@example.com</a>
+          <a href="#">💼 &nbsp;LinkedIn</a>
+          <a href="#">🧾 &nbsp;Upwork / Fiverr</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-row">
+    <p>© 2026 Your Name — No-Code Automation Specialist.</p>
+    <p class="mono">GHL · n8n · Zapier · Make.com</p>
+  </div>
+</footer>
+
+<script>
+  const heroTitle = document.getElementById('heroTitle');
+  const headlineHTML = [
+    {t:"I automate your", em:false, u:false},
+    {t:"business", em:true, u:false},
+    {t:"without writing a", em:false, u:false},
+    {t:"single line of code.", em:false, u:true}
+  ];
+  let wi = 0;
+  headlineHTML.forEach(chunk=>{
+    chunk.t.split(" ").forEach(w=>{
+      const span = document.createElement('span');
+      span.className = 'line-word';
+      span.style.animationDelay = (wi * 0.07) + 's';
+      let inner = w;
+      if(chunk.em) inner = '<em>'+w+'</em>';
+      if(chunk.u) inner = '<span class="u">'+w+'</span>';
+      span.innerHTML = inner + '\u00A0';
+      heroTitle.appendChild(span);
+      wi++;
+    });
+  });
+
+  const roles = ["GoHighLevel Automation Expert","n8n Workflow Builder","Zapier Integration Specialist","Make.com Scenario Designer"];
+  const roleEl = document.getElementById('roleText');
+  let ri = 0, charI = 0, deleting = false;
+  function typeRole(){
+    const current = roles[ri];
+    if(!deleting){
+      charI++;
+      roleEl.textContent = current.slice(0, charI);
+      if(charI === current.length){ deleting = true; setTimeout(typeRole, 1500); return; }
+    } else {
+      charI--;
+      roleEl.textContent = current.slice(0, charI);
+      if(charI === 0){ deleting = false; ri = (ri+1) % roles.length; }
+    }
+    setTimeout(typeRole, deleting ? 32 : 52);
+  }
+  typeRole();
+
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); observer.unobserve(e.target); } });
+  }, {threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+  const burger = document.getElementById('burger');
+  const navLinks = document.getElementById('navLinks');
+  burger.addEventListener('click', ()=> navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a=> a.addEventListener('click', ()=> navLinks.classList.remove('open')));
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bgCanvas = document.getElementById('bgCanvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  let bw, bh, nodes = [];
+  const NODE_COLORS = ['rgba(15,40,24,0.55)', 'rgba(255,75,31,0.65)', 'rgba(44,95,79,0.6)'];
+  function sizeBg(){
+    bw = bgCanvas.width = window.innerWidth * devicePixelRatio;
+    bh = bgCanvas.height = window.innerHeight * devicePixelRatio;
+    bgCanvas.style.width = window.innerWidth + 'px';
+    bgCanvas.style.height = window.innerHeight + 'px';
+  }
+  function initNodes(){
+    const count = Math.max(24, Math.min(60, Math.floor(window.innerWidth / 32)));
+    nodes = Array.from({length:count}, ()=>({
+      x: Math.random()*bw, y: Math.random()*bh,
+      vx: (Math.random()-0.5) * 0.25 * devicePixelRatio,
+      vy: (Math.random()-0.5) * 0.25 * devicePixelRatio,
+      r: (1 + Math.random()*1.6) * devicePixelRatio,
+      c: NODE_COLORS[Math.floor(Math.random()*NODE_COLORS.length)]
+    }));
+  }
+  function stepBg(){
+    bgCtx.clearRect(0,0,bw,bh);
+    const linkDist = 150 * devicePixelRatio;
+    for(const n of nodes){
+      n.x += n.vx; n.y += n.vy;
+      if(n.x < 0 || n.x > bw) n.vx *= -1;
+      if(n.y < 0 || n.y > bh) n.vy *= -1;
+    }
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const a = nodes[i], b = nodes[j];
+        const dx = a.x-b.x, dy = a.y-b.y;
+        const dist = Math.sqrt(dx*dx+dy*dy);
+        if(dist < linkDist){
+          const alpha = (1 - dist/linkDist) * 0.16;
+          bgCtx.strokeStyle = `rgba(15,40,24,${alpha})`;
+          bgCtx.lineWidth = devicePixelRatio;
+          bgCtx.beginPath(); bgCtx.moveTo(a.x, a.y); bgCtx.lineTo(b.x, b.y); bgCtx.stroke();
+        }
+      }
+    }
+    for(const n of nodes){
+      bgCtx.beginPath(); bgCtx.fillStyle = n.c; bgCtx.arc(n.x, n.y, n.r, 0, Math.PI*2); bgCtx.fill();
+    }
+    if(!reduceMotion) requestAnimationFrame(stepBg);
+  }
+  sizeBg(); initNodes(); stepBg();
+  window.addEventListener('resize', ()=>{ sizeBg(); initNodes(); if(reduceMotion) stepBg(); });
+</script>
+
+</body>
+</html>
